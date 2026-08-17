@@ -4,16 +4,23 @@ using NAudio.Wave;
 namespace ClassroomOverlay.App.Audio;
 
 /// <summary>
-/// Windows microphone capture backed by NAudio. It reports the device's actual
-/// format; the sherpa-onnx adapter handles sample-rate conversion internally.
+/// Windows microphone capture backed by NAudio. The cloud adapter requests the
+/// exact 16 kHz/mono/16-bit PCM format required by its endpoint.
 /// </summary>
 internal sealed class NAudioMicSource : IAudioSource
 {
     private readonly WaveInEvent _waveIn = new();
     private bool _disposed;
 
-    public NAudioMicSource()
+    public NAudioMicSource(int? sampleRate = null, int channels = 1, int bufferMilliseconds = 200)
     {
+        if (sampleRate is not null)
+        {
+            _waveIn.WaveFormat = new WaveFormat(sampleRate.Value, 16, channels);
+        }
+
+        _waveIn.BufferMilliseconds = bufferMilliseconds;
+        _waveIn.NumberOfBuffers = 3;
         _waveIn.DataAvailable += OnDataAvailable;
     }
 

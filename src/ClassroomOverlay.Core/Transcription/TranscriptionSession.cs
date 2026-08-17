@@ -16,6 +16,7 @@ public sealed class TranscriptionSession : IDisposable
     private readonly List<string> _stableCleaned = [];
     private readonly List<string> _stableOriginal = [];
     private readonly List<CleanerResult> _cleanRecords = [];
+    private readonly IAsrStatusSource? _statusSource;
     private bool _disposed;
 
     public TranscriptionSession(IAsrAdapter adapter, TextCleaner? cleaner = null)
@@ -24,6 +25,11 @@ public sealed class TranscriptionSession : IDisposable
         _cleaner = cleaner ?? new TextCleaner();
         _adapter.PartialTranscript += OnPartial;
         _adapter.FinalTranscript += OnFinal;
+        _statusSource = adapter as IAsrStatusSource;
+        if (_statusSource is not null)
+        {
+            _statusSource.StatusChanged += OnStatusChanged;
+        }
     }
 
     public bool IsRunning => _adapter.IsRunning;
@@ -38,11 +44,17 @@ public sealed class TranscriptionSession : IDisposable
 
     public IReadOnlyList<CleanerResult> CleanRecords => _cleanRecords;
 
+    public AsrConnectionState ConnectionState { get; private set; } = AsrConnectionState.Stopped;
+
+    public string StatusMessage { get; private set; } = "已停止";
+
     public event EventHandler? StableTextChanged;
 
     public event EventHandler? PendingTextChanged;
 
     public event EventHandler? CleanRecordAdded;
+
+    public event EventHandler? StatusChanged;
 
     public void Start()
     {
@@ -77,6 +89,10 @@ public sealed class TranscriptionSession : IDisposable
         _disposed = true;
         _adapter.PartialTranscript -= OnPartial;
         _adapter.FinalTranscript -= OnFinal;
+        if (_statusSource is not null)
+        {
+            _statusSource.StatusChanged -= OnStatusChanged;
+        }
         _adapter.Dispose();
     }
 
@@ -108,6 +124,13 @@ public sealed class TranscriptionSession : IDisposable
         CleanRecordAdded?.Invoke(this, EventArgs.Empty);
         StableTextChanged?.Invoke(this, EventArgs.Empty);
         PendingTextChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnStatusChanged(object? sender, AsrStatusEventArgs e)
+    {
+        ConnectionState = e.State;
+        StatusMessage = e.Message;
+        StatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void ThrowIfDisposed()

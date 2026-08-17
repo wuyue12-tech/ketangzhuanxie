@@ -1,4 +1,5 @@
 using ClassroomOverlay.App.Audio;
+using ClassroomOverlay.App.Security;
 using ClassroomOverlay.Core.Asr;
 
 namespace ClassroomOverlay.App;
@@ -7,6 +8,15 @@ internal static class AdapterFactory
 {
     public static IAsrAdapter Create(string[] args)
     {
+        var provider = ReadOption(args, "--provider");
+        if (string.Equals(provider, "volcengine", StringComparison.OrdinalIgnoreCase))
+        {
+            return new VolcengineAsrAdapter(new VolcengineAsrOptions(
+                ApiKey: string.Empty,
+                AudioSource: new NAudioMicSource(sampleRate: 16000, channels: 1, bufferMilliseconds: 200),
+                ApiKeyProvider: VolcengineCredentialStore.ReadApiKey));
+        }
+
         var modelDirectory = ReadOption(args, "--model-dir");
         if (!string.IsNullOrWhiteSpace(modelDirectory))
         {

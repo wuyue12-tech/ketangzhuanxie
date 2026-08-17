@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂转写·内容优先界面示意</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827;
+    --muted: #64748b;
+    --quiet: #94a3b8;
+    --blue: #2563eb;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { width: 100%; min-height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 40px;
+    overflow: hidden;
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    color: var(--ink);
+    background:
+      linear-gradient(rgba(2, 12, 27, .18), rgba(2, 12, 27, .18)),
+      radial-gradient(700px 420px at 25% 18%, rgba(56, 189, 248, .24), transparent 62%),
+      radial-gradient(620px 420px at 82% 88%, rgba(59, 130, 246, .20), transparent 64%),
+      linear-gradient(145deg, #14273a 0%, #081321 55%, #18243a 100%);
+  }
+
+  .window {
+    position: relative;
+    width: 800px;
+    height: 440px;
+    display: grid;
+    grid-template-rows: 48px 1fr auto 56px;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, .82);
+    background: rgba(248, 250, 252, .91);
+    box-shadow: 0 22px 70px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .9);
+    backdrop-filter: blur(24px) saturate(135%);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    padding: 0 14px 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+
+  .title { font-weight: 600; }
+  .state { margin-left: 9px; color: var(--quiet); }
+  .spacer { flex: 1; }
+
+  .chrome-button {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .chrome-button svg { width: 14px; height: 14px; }
+
+  .transcript {
+    min-height: 0;
+    padding: 8px 26px 10px;
+    overflow: auto;
+    font-size: 23px;
+    line-height: 1.65;
+    letter-spacing: -.01em;
+  }
+
+  .transcript p { margin: 0; max-width: 36em; }
+
+  .pending {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    margin: 0 24px 14px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(217, 119, 6, .086);
+    color: #92400e;
+    font-size: 15px;
+    line-height: 23px;
+  }
+
+  .pending-label {
+    margin-top: 1px;
+    color: #b45309;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 18px 8px 22px;
+    border-top: 1px solid rgba(203, 213, 225, .22);
+  }
+
+  button { font: inherit; cursor: pointer; }
+
+  .primary {
+    margin-right: 8px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 9px;
+    color: #0f596a;
+    background: rgba(56, 189, 248, .25);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .quiet-button {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: #475569;
+    background: transparent;
+    font-size: 12px;
+  }
+
+  .quiet-button:hover, .chrome-button:hover { background: rgba(255, 255, 255, .85); }
+  .pin { margin-left: auto; }
+</style>
+</head>
+<body>
+  <main class="window" aria-label="课堂转写悬浮窗示意">
+    <header class="header">
+      <span class="status-dot"></span>
+      <span class="title">课堂转写</span>
+      <span class="state">识别中</span>
+      <span class="spacer"></span>
+      <button class="chrome-button" aria-label="隐藏">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button class="chrome-button" aria-label="退出">
+        <svg viewBox="0 0 16 16" fill="none"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <section class="transcript" aria-label="已稳定的转写内容">
+      <p>同学们好，今天我们来学习地球的运动。</p>
+      <p>首先，地球会自转。</p>
+      <p>其次，地球还会绕着太阳公转。</p>
+    </section>
+
+    <section class="pending" aria-label="尚未稳定的实时转写">
+      <span class="pending-label">实时</span>
+      <span>最后，我们要理解昼夜交替的……</span>
+    </section>
+
+    <footer class="footer">
+      <button class="primary">停止转写</button>
+      <button class="quiet-button">查看原文</button>
+      <button class="quiet-button">复制</button>
+      <button class="quiet-button">清空</button>
+      <button class="quiet-button pin">锁定位置</button>
+      <button class="quiet-button">透明度 90%</button>
+    </footer>
+  </main>
+</body>
+</html>
